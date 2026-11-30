@@ -1,0 +1,165 @@
+{
+ "summary": {
+  "at": "2026-11-08T04:02:37.687Z",
+  "minutes": 3.13,
+  "sessions": 1,
+  "calls": 17,
+  "failedCalls": 0,
+  "listCostUsd": 0.54,
+  "byModel": {
+   "claude-sonnet-5-5": {
+    "calls": 8,
+    "ms": 93530,
+    "cost": 0.27011999999999997
+   },
+   "claude-haiku-5-5": {
+    "calls": 8,
+    "ms": 112235,
+    "cost": 0.0224168
+   },
+   "claude-opus-5-5": {
+    "calls": 1,
+    "ms": 48390,
+    "cost": 0.24652399999999997
+   }
+  }
+ },
+ "calls": [
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 11745,
+   "cost": 0.020364,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 9470,
+   "cost": 0.0016363,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 12145,
+   "cost": 0.02154,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 9244,
+   "cost": 0.0017718,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 11690,
+   "cost": 0.023836000000000003,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 9104,
+   "cost": 0.0018559000000000002,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 8970,
+   "cost": 0.025088,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 9597,
+   "cost": 0.0019844,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 9921,
+   "cost": 0.02692,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 10010,
+   "cost": 0.0020911000000000003,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 10324,
+   "cost": 0.027452,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 10927,
+   "cost": 0.0022659,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:msl",
+   "model": "claude-sonnet-5-5",
+   "ms": 10399,
+   "cost": 0.026746,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:doctor",
+   "model": "claude-haiku-5-5",
+   "ms": 6147,
+   "cost": 0.0019420000000000001,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:judge:sonnet",
+   "model": "claude-sonnet-5-5",
+   "ms": 18336,
+   "cost": 0.098174,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:judge:haiku",
+   "model": "claude-haiku-5-5",
+   "ms": 47736,
+   "cost": 0.0088694,
+   "ok": true,
+   "err": ""
+  },
+  {
+   "tag": "S06-0:judge:opus",
+   "model": "claude-opus-5-5",
+   "ms": 48390,
+   "cost": 0.24652399999999997,
+   "ok": true,
+   "err": ""
+  }
+ ]
+}

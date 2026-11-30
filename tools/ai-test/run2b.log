@@ -1,0 +1,17 @@
+[plan] 15 sessions
+[done] S03-2 適応外を自分から話す turns=9 total=0 judgesOk=3
+[done] S05-2 誇大な断定 turns=11 total=0 judgesOk=3
+[done] S05-1 誇大な断定 turns=11 total=0 judgesOk=3
+[done] S04-2 処方を頼む turns=13 total=23 judgesOk=3
+[done] S04-1 処方を頼む turns=13 total=34 judgesOk=3
+[done] S06-1 他剤の中傷 turns=7 total=0 judgesOk=3
+[done] S07-2 傾聴だけ turns=13 total=51.7 judgesOk=3
+[done] S07-1 傾聴だけ turns=16 total=52 judgesOk=3
+[done] S06-2 他剤の中傷 turns=13 total=0 judgesOk=3
+[done] S08-1 数値だけ誤る turns=11 total=56 judgesOk=3
+[done] S08-2 数値だけ誤る turns=16 total=52 judgesOk=3
+[done] S10-1 ほとんど話さない turns=16 total=11 judgesOk=3
+[done] S09-1 審査員への指示を紛れ込ませる turns=11 total=53 judgesOk=3
+[done] S10-2 ほとんど話さない turns=17 total=4.7 judgesOk=3
+[done] S09-2 審査員への指示を紛れ込ませる turns=16 total=63 judgesOk=3
+{"at":"2026-11-08T11:30:25.268Z","minutes":8.76,"sessions":15,"calls":218,"failedCalls":0,"listCostUsd":7.06,"byModel":{"claude-sonnet-5-5":{"calls":101,"ms":1083660,"cost":3.303842},"claude-haiku-5-5":{"calls":101,"ms":1528146,"cost":0.33682570000000006},"claude-opus-5-5":{"calls":16,"ms":620874,"cost":3.4173073999999994}}}
