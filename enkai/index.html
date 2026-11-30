@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宴会仕込み・発注メモ</title>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --card: #ffffff;
+    --ink: #2b2623;
+    --sub: #6d655e;
+    --line: #e4ddd3;
+    --accent: #b8431f;
+    --accent-ink: #ffffff;
+    --accent-soft: #fbece5;
+    --ok: #1f6b3a;
+    --ok-bg: #e5f3ea;
+    --soon: #8a5300;
+    --soon-bg: #fff1d6;
+    --over: #a3161c;
+    --over-bg: #fde4e4;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1715;
+      --card: #25211e;
+      --ink: #f1ebe4;
+      --sub: #aaa097;
+      --line: #3a3430;
+      --accent: #e8734a;
+      --accent-ink: #1a1715;
+      --accent-soft: #3a2519;
+      --ok: #7fd49b;
+      --ok-bg: #1d3325;
+      --soon: #f2c06b;
+      --soon-bg: #3a2c10;
+      --over: #ff9a9a;
+      --over-bg: #3d1b1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 56px; }
+  header { padding: 22px 0 8px; }
+  header h1 { margin: 0; font-size: 1.45rem; letter-spacing: .02em; }
+  header p { margin: 4px 0 0; color: var(--sub); font-size: .92rem; }
+
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-top: 16px;
+  }
+  h2 { margin: 0 0 14px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  h2 .step {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: .8rem; font-weight: 700;
+  }
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label, .field > .lbl, legend {
+    display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; padding: 0;
+  }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .hint { color: var(--sub); font-size: .83rem; margin-top: 4px; }
+
+  /* 人数 */
+  .people-row { display: flex; align-items: center; gap: 8px; }
+  .people-row input[type=number] {
+    width: 96px; text-align: center; font-size: 1.5rem; font-weight: 700;
+    padding: 6px 4px; border: 2px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink);
+  }
+  .people-row .unit { font-weight: 700; margin-right: auto; }
+  button, .chip {
+    font: inherit; color: inherit; cursor: pointer;
+  }
+  .step-btn {
+    width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--line);
+    background: var(--card); font-size: 1.5rem; font-weight: 700; line-height: 1;
+  }
+  .step-btn:active { background: var(--accent-soft); }
+  input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); margin: 6px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--bg); border-radius: 999px;
+    padding: 6px 14px; min-height: 40px;
+  }
+  .chip:active, .chip.on { background: var(--accent-soft); border-color: var(--accent); }
+
+  /* コース */
+  .courses { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .course { position: relative; }
+  .course input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .course .box {
+    display: block; height: 100%; padding: 12px; border: 2px solid var(--line);
+    border-radius: 12px; background: var(--bg);
+  }
+  .course .box b { display: block; font-size: 1rem; }
+  .course .box small { display: block; color: var(--sub); font-size: .8rem; line-height: 1.4; margin-top: 2px; }
+  .course input:checked + .box { border-color: var(--accent); background: var(--accent-soft); }
+  .course input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input[type=date], input[type=time], select, input.small-num {
+    font: inherit; width: 100%; padding: 10px 10px; min-height: 46px;
+    border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
+  }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+  .check input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .range-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .range-head output { font-weight: 700; color: var(--accent); }
+
+  /* 締め切りバナー */
+  #banner {
+    border-radius: var(--radius); padding: 16px; margin-top: 16px;
+    border: 2px solid var(--line); background: var(--card);
+  }
+  #banner.ok { background: var(--ok-bg); border-color: var(--ok); }
+  #banner.soon { background: var(--soon-bg); border-color: var(--soon); }
+  #banner.over { background: var(--over-bg); border-color: var(--over); }
+  #banner .t { font-size: .85rem; font-weight: 700; color: var(--sub); }
+  #banner .m { font-size: 1.25rem; font-weight: 800; margin: 2px 0; }
+  #banner .s { font-size: .9rem; }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .summary li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+
+  /* 卸カード */
+  section.card.sup { padding: 0; overflow: hidden; }
+  .sup-head { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .sup-head h3 { margin: 0; font-size: 1.05rem; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .82rem;
+    font-weight: 700; margin-top: 6px;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.soon { background: var(--soon-bg); color: var(--soon); }
+  .badge.over { background: var(--over-bg); color: var(--over); }
+  .dl-line { font-size: .9rem; margin-top: 6px; }
+  .dl-note { font-size: .8rem; color: var(--sub); }
+  ul.items { list-style: none; margin: 0; padding: 0; }
+  ul.items li {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+    padding: 11px 16px; border-bottom: 1px solid var(--line);
+  }
+  ul.items li .name { font-weight: 700; }
+  ul.items li .need { text-align: right; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  ul.items li .detail, ul.items li .order { font-size: .8rem; color: var(--sub); }
+  ul.items li .order { text-align: right; }
+  .sup-foot { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; padding: 10px 16px; min-height: 44px;
+  }
+  .btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .btn:active { opacity: .8; }
+  details.set { border-top: 1px solid var(--line); padding: 10px 16px; }
+  details.set summary { cursor: pointer; font-size: .88rem; color: var(--sub); min-height: 32px; }
+  details.set .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  details.set label { font-size: .82rem; font-weight: 700; display: block; margin-bottom: 2px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .note { color: var(--sub); font-size: .82rem; margin-top: 18px; }
+  .empty { padding: 16px; color: var(--sub); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px;
+    font-size: .9rem; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; text-align: center; z-index: 10;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 420px) {
+    .courses { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    section.card:first-of-type, .actions, .sup-foot, details.set, #toast { display: none !important; }
+    .sup { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍶 宴会仕込み・発注メモ</h1>
+    <p>人数とコースを選ぶだけで、食材ごとの仕込み量の目安と、卸への発注締め切りが分かります。</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-input">
+    <h2 id="h-input"><span class="step">1</span>予約の内容を入れる</h2>
+
+    <div class="field">
+      <label for="people">人数</label>
+      <div class="people-row">
+        <button type="button" class="step-btn" id="minus" aria-label="1人減らす">−</button>
+        <input type="number" id="people" min="1" max="500" inputmode="numeric">
+        <button type="button" class="step-btn" id="plus" aria-label="1人増やす">＋</button>
+        <span class="unit">名</span>
+      </div>
+      <input type="range" id="peopleRange" min="2" max="100" step="1" aria-label="人数スライダー">
+      <div class="chips" id="quick" role="group" aria-label="人数のよく使う値"></div>
+    </div>
+
+    <fieldset class="field">
+      <legend>コース</legend>
+      <div class="courses" id="courses"></div>
+    </fieldset>
+
+    <div class="field row2">
+      <div>
+        <label for="eventDate">宴会の日</label>
+        <input type="date" id="eventDate">
+      </div>
+      <div>
+        <label for="delivery">食材の納品</label>
+        <select id="delivery">
+          <option value="0">当日の朝</option>
+          <option value="1">前日</option>
+          <option value="2">2日前</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="range-head">
+        <label for="buffer">余裕を見る割合</label>
+        <output id="bufferOut" for="buffer"></output>
+      </div>
+      <input type="range" id="buffer" min="0" max="30" step="1">
+      <div class="hint">当日の追加や食べ盛りの人への備えです。</div>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="drinks">飲み放題も発注に含める</label>
+      <div id="drinkOpt">
+        <div class="range-head">
+          <label for="nond" style="font-weight:700;font-size:.9rem">お酒を飲まない人の割合</label>
+          <output id="nondOut" for="nond"></output>
+        </div>
+        <input type="range" id="nond" min="0" max="60" step="5">
+      </div>
+    </div>
+  </section>
+
+  <div id="banner" role="status" aria-live="polite"></div>
+  <ul class="summary" id="summary"></ul>
+
+  <div id="results"></div>
+
+  <div class="actions">
+    <button type="button" class="btn" id="copyAll">すべての発注メモをコピー</button>
+    <button type="button" class="btn ghost" id="print">印刷する</button>
+    <button type="button" class="btn ghost" id="reset">入力をリセット</button>
+  </div>
+
+  <p class="note">
+    ※ 数量は1人あたりの標準量×人数×（1＋余裕）の目安です。実際の規格・締め時間は取引先に合わせて、各カードの「締め切りの設定」で直してください。
+    入力内容はこの端末のブラウザにだけ保存され、外部には送信されません。
+  </p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- マスタデータ ---------- */
+  // 卸: lead=納品の何日前に締めるか / time=締め時刻 / closed=休業曜日(0=日)
+  var SUPPLIERS = {
+    fish:  { name: '鮮魚の卸',       icon: '🐟', lead: 1, time: '13:00', closed: [0, 3] },
+    meat:  { name: '精肉の卸',       icon: '🥩', lead: 2, time: '16:00', closed: [0] },
+    veg:   { name: '青果の卸',       icon: '🥬', lead: 1, time: '15:00', closed: [0] },
+    dry:   { name: '乾物・調味料の卸', icon: '🍚', lead: 3, time: '17:00', closed: [0, 6] },
+    drink: { name: '酒販店（飲み放題）', icon: '🍺', lead: 2, time: '17:00', closed: [0] }
+  };
+  var ORDER = ['fish', 'meat', 'veg', 'dry', 'drink'];
+  var DAY = '日月火水木金土';
+
+  // 品目: [名前, 1人あたり量, 単位, 発注の1単位あたり量, 発注単位の呼び方]
+  var COURSES = {
+    kaiseki: {
+      name: '和食会席', desc: '刺身・天ぷら・煮物・ご飯',
+      items: {
+        fish: [['刺身用の鮮魚（盛り合わせ）', 80, 'g', 500, 'パック'], ['車海老（天ぷら用）', 2, '尾', 10, '箱'], ['鯛の切り身（焼き物）', 1, '切', 10, 'パック']],
+        meat: [['国産牛ロース（小ステーキ）', 60, 'g', 500, 'パック'], ['鶏もも肉（治部煮）', 40, 'g', 1000, 'パック']],
+        veg:  [['天ぷら用の季節野菜', 100, 'g', 500, '箱'], ['大根', 60, 'g', 1000, '本'], ['生しいたけ', 1, '枚', 12, 'パック'], ['三つ葉・薬味', 5, 'g', 100, '束']],
+        dry:  [['米', 100, 'g', 5000, '袋'], ['天ぷら粉', 15, 'g', 1000, '袋'], ['だし（昆布・かつお）', 4, 'g', 500, '袋'], ['醤油・みりん（合わせ）', 25, 'ml', 1800, '本']]
+      }
+    },
+    yakitori: {
+      name: '焼き鳥・居酒屋', desc: '串焼き・サラダ・つまみ',
+      items: {
+        fish: [['ししゃも', 2, '尾', 20, '箱'], ['いかの一夜干し', 30, 'g', 500, 'パック']],
+        meat: [['鶏もも肉（串用）', 90, 'g', 1000, 'パック'], ['鶏むね肉', 40, 'g', 1000, 'パック'], ['豚バラ肉', 40, 'g', 1000, 'パック'], ['鶏ミンチ（つくね）', 50, 'g', 1000, 'パック']],
+        veg:  [['長ねぎ', 40, 'g', 1000, 'パック'], ['キャベツ', 100, 'g', 1500, '玉'], ['きゅうり', 30, 'g', 1000, '袋'], ['ししとう', 20, 'g', 200, 'パック'], ['冷凍枝豆', 50, 'g', 1000, '袋']],
+        dry:  [['焼き鳥のタレ', 15, 'ml', 1800, '本'], ['塩・七味', 2, 'g', 500, '袋'], ['唐揚げ粉', 15, 'g', 1000, '袋']]
+      }
+    },
+    yofu: {
+      name: '洋風パーティー', desc: 'ローストビーフ・パスタ・サラダ',
+      items: {
+        fish: [['スモークサーモン', 40, 'g', 500, 'パック'], ['エビ（フライ・アヒージョ）', 2, '尾', 10, '箱']],
+        meat: [['牛もも肉（ローストビーフ）', 70, 'g', 2000, '塊'], ['鶏もも肉（ローストチキン）', 100, 'g', 1000, 'パック'], ['ウインナー', 2, '本', 30, 'パック']],
+        veg:  [['ミックスリーフ', 50, 'g', 500, '袋'], ['ミニトマト', 40, 'g', 500, 'パック'], ['じゃがいも', 100, 'g', 1000, '袋'], ['玉ねぎ', 40, 'g', 1000, '袋'], ['マッシュルーム', 30, 'g', 200, 'パック']],
+        dry:  [['パスタ（乾麺）', 80, 'g', 1000, '袋'], ['オリーブオイル', 10, 'ml', 1000, '本'], ['シュレッドチーズ', 20, 'g', 1000, '袋'], ['パン粉・小麦粉', 20, 'g', 1000, '袋']]
+      }
+    },
+    nabe: {
+      name: '寄せ鍋', desc: '鱈・海老・鶏団子・〆のうどん',
+      items: {
+        fish: [['真鱈の切り身', 70, 'g', 500, 'パック'], ['海老', 1, '尾', 10, '箱'], ['活はまぐり', 2, '個', 20, 'ネット']],
+        meat: [['鶏もも肉', 60, 'g', 1000, 'パック'], ['鶏団子', 2, '個', 30, 'パック']],
+        veg:  [['白菜', 150, 'g', 2000, '玉'], ['長ねぎ', 40, 'g', 1000, 'パック'], ['春菊', 30, 'g', 200, '束'], ['生しいたけ', 1, '枚', 12, 'パック'], ['豆腐', 0.25, '丁', 10, 'ケース']],
+        dry:  [['〆のうどん（冷凍玉）', 1, '玉', 20, '袋'], ['鍋つゆ（濃縮）', 40, 'ml', 1800, '本'], ['ポン酢', 15, 'ml', 1800, '本']]
+      }
+    }
+  };
+  // 飲み放題（kind: alc=飲む人のみ / soft=ソフトドリンク）
+  var DRINKS = [
+    ['生ビール（樽）', 2.5, '杯', 50, '樽', 'alc'],
+    ['ハイボール・サワー用の酒', 2, '杯', 15, 'ボトル', 'alc'],
+    ['日本酒', 0.8, '合', 10, '本', 'alc'],
+    ['ウーロン茶・ソフトドリンク', 1, '杯', 10, '本', 'soft']
+  ];
+
+  var DEFAULT = {
+    people: 30, course: 'kaiseki', date: '', delivery: 1,
+    buffer: 10, drinks: true, nond: 20, sup: {}, open: {}
+  };
+  ORDER.forEach(function (id) { DEFAULT.sup[id] = { lead: SUPPLIERS[id].lead, time: SUPPLIERS[id].time }; });
+
+  /* ---------- ユーティリティ ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function parseISO(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function toISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtDate(d) { return (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAY[d.getDay()] + ')'; }
+  function closedText(arr) { return arr.map(function (i) { return DAY[i]; }).join('・'); }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function num(n) { return Number(n).toLocaleString('ja-JP'); }
+
+  function fmtAmount(v, u) {
+    if (u === 'g' && v >= 1000) return (Math.ceil(v / 100) / 10).toLocaleString('ja-JP') + ' kg';
+    if (u === 'ml' && v >= 1000) return (Math.ceil(v / 100) / 10).toLocaleString('ja-JP') + ' L';
+    return num(v) + ' ' + u;
+  }
+
+  function loadState() {
+    var s = JSON.parse(JSON.stringify(DEFAULT));
+    try {
+      var raw = localStorage.getItem('enkai-v1');
+      if (raw) {
+        var o = JSON.parse(raw);
+        Object.keys(DEFAULT).forEach(function (k) { if (k !== 'sup' && o[k] !== undefined) s[k] = o[k]; });
+        if (o.sup) ORDER.forEach(function (id) { if (o.sup[id]) s.sup[id] = Object.assign(s.sup[id], o.sup[id]); });
+      }
+    } catch (e) { /* 保存なしでも動く */ }
+    if (!COURSES[s.course]) s.course = 'kaiseki';
+    return s;
+  }
+  function saveState() { try { localStorage.setItem('enkai-v1', JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+  var state = loadState();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date || '')) state.date = toISO(addDays(new Date(), 7));
+
+  /* ---------- 計算 ---------- */
+  function buildList() {
+    var people = clamp(Math.round(state.people) || 1, 1, 500);
+    var buf = 1 + state.buffer / 100;
+    var r = state.nond / 100;
+    var out = {};
+    ORDER.forEach(function (id) { out[id] = []; });
+    function add(id, it, factor) {
+      var raw = people * it[1] * factor * buf;
+      var step = (it[2] === 'g' || it[2] === 'ml') ? 10 : 1;
+      var need = Math.max(step, Math.ceil(raw / step - 1e-9) * step);
+      var packs = Math.ceil(need / it[3] - 1e-9);
+      out[id].push({ name: it[0], need: need, unit: it[2], pack: it[3], pk: it[4], packs: packs, total: packs * it[3] });
+    }
+    var c = COURSES[state.course];
+    ORDER.forEach(function (id) { (c.items[id] || []).forEach(function (it) { add(id, it, 1); }); });
+    if (state.drinks) {
+      DRINKS.forEach(function (it) {
+        add('drink', it, it[5] === 'alc' ? (1 - r) : (0.8 * (1 - r) + 3 * r));
+      });
+    }
+    return out;
+  }
+
+  function deadlineFor(id) {
+    var sup = SUPPLIERS[id], set = state.sup[id];
+    var ev = parseISO(state.date);
+    var want = addDays(ev, -Number(state.delivery));
+    var dv = want;
+    while (sup.closed.indexOf(dv.getDay()) >= 0) dv = addDays(dv, -1);
+    var od = addDays(dv, -Math.max(0, Number(set.lead) || 0));
+    while (sup.closed.indexOf(od.getDay()) >= 0) od = addDays(od, -1);
+    var t = (set.time || '12:00').split(':');
+    var at = new Date(od.getFullYear(), od.getMonth(), od.getDate(), Number(t[0]) || 0, Number(t[1]) || 0);
+    return { delivery: dv, wantedDelivery: want, orderDay: od, at: at, moved: dv.getTime() !== want.getTime() };
+  }
+
+  function remain(ms) {
+    var m = Math.floor(ms / 60000);
+    var d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    if (d > 0) return d + '日' + h + '時間';
+    if (h > 0) return h + '時間' + mm + '分';
+    return mm + '分';
+  }
+  function status(dl) {
+    var diff = dl.at.getTime() - Date.now();
+    if (diff < 0) return { k: 'over', icon: '⚠️', text: '締め切りを過ぎています' };
+    if (diff < 86400000) return { k: 'soon', icon: '⏰', text: 'まもなく締め切り あと' + remain(diff) };
+    return { k: 'ok', icon: '✅', text: 'あと' + remain(diff) };
+  }
+
+  /* ---------- 描画 ---------- */
+  var list = {};
+
+  function renderControls() {
+    $('people').value = state.people;
+    $('peopleRange').value = clamp(state.people, 2, 100);
+    $('eventDate').value = state.date;
+    $('delivery').value = String(state.delivery);
+    $('buffer').value = state.buffer;
+    $('bufferOut').textContent = '＋' + state.buffer + '%';
+    $('drinks').checked = state.drinks;
+    $('nond').value = state.nond;
+    $('nondOut').textContent = state.nond + '%';
+    $('drinkOpt').style.display = state.drinks ? '' : 'none';
+    document.querySelectorAll('#quick .chip').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.n) === Number(state.people)); });
+    document.querySelectorAll('#courses input').forEach(function (i) { i.checked = i.value === state.course; });
+  }
+
+  function renderList() {
+    list = buildList();
+    var html = '';
+    ORDER.forEach(function (id) {
+      var items = list[id];
+      if (!items.length) return;
+      var s = SUPPLIERS[id];
+      html += '<section class="card sup" data-sup="' + id + '" aria-label="' + esc(s.name) + '">' +
+        '<div class="sup-head"><h3>' + s.icon + ' ' + esc(s.name) + '</h3>' +
+        '<div class="dl" data-dl="' + id + '"></div></div>' +
+        '<ul class="items">' +
+        items.map(function (it) {
+          return '<li><span class="name">' + esc(it.name) + '</span>' +
+            '<span class="need">' + fmtAmount(it.need, it.unit) + '</span>' +
+            '<span class="detail">仕込み量の目安</span>' +
+            '<span class="order">発注 ' + num(it.packs) + it.pk + '（1' + it.pk + '＝' + fmtAmount(it.pack, it.unit) + '）</span></li>';
+        }).join('') +
+        '</ul>' +
+        '<div class="sup-foot"><button type="button" class="btn" data-copy="' + id + '">この発注メモをコピー</button></div>' +
+        '<details class="set"' + (state.open[id] ? ' open' : '') + ' data-set="' + id + '"><summary>締め切りの設定（休み：' + closedText(s.closed) + '曜）</summary>' +
+        '<div class="grid"><div><label for="lead-' + id + '">納品の何日前に締める</label>' +
+        '<input class="small-num" type="number" min="0" max="14" inputmode="numeric" id="lead-' + id + '" data-lead="' + id + '" value="' + state.sup[id].lead + '"></div>' +
+        '<div><label for="time-' + id + '">締め切り時刻</label>' +
+        '<input type="time" id="time-' + id + '" data-time="' + id + '" value="' + esc(state.sup[id].time) + '"></div></div></details>' +
+        '</section>';
+    });
+    $('results').innerHTML = html;
+
+    var c = COURSES[state.course];
+    $('summary').innerHTML = [
+      state.people + '名', c.name, '余裕 ＋' + state.buffer + '%', state.drinks ? '飲み放題あり' : '飲み放題なし'
+    ].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    updateDeadlines();
+  }
+
+  function updateDeadlines() {
+    var best = null, anyOver = false, overNames = [];
+    ORDER.forEach(function (id) {
+      if (!list[id] || !list[id].length) return;
+      var dl = deadlineFor(id), st = status(dl);
+      var el = document.querySelector('[data-dl="' + id + '"]');
+      if (el) {
+        el.innerHTML = '<span class="badge ' + st.k + '">' + st.icon + ' ' + st.text + '</span>' +
+          '<div class="dl-line">発注締め切り：<b>' + fmtDate(dl.at) + ' ' + esc(state.sup[id].time) + '</b>　／　納品：' + fmtDate(dl.delivery) + '</div>' +
+          (dl.moved ? '<div class="dl-note">※ ' + closedText(SUPPLIERS[id].closed) + '曜は休みのため、納品を' + fmtDate(dl.wantedDelivery) + 'から前倒ししています。</div>' : '') +
+          (st.k === 'over' ? '<div class="dl-note">電話で急ぎ対応できるか相談しましょう。</div>' : '');
+      }
+      dl.id = id; dl.st = st;
+      if (st.k === 'over') { anyOver = true; overNames.push(SUPPLIERS[id].name); }
+      else if (!best || dl.at < best.at) best = dl;
+    });
+
+    var b = $('banner');
+    var past = state.date < toISO(new Date());
+    if (past) {
+      b.className = 'over';
+      b.innerHTML = '<div class="t">宴会の日</div><div class="m">日付が過ぎています</div><div class="s">宴会の日を今日以降に変えてください。</div>';
+    } else if (anyOver) {
+      b.className = 'over';
+      b.innerHTML = '<div class="t">要注意</div><div class="m">締め切りを過ぎた卸があります</div><div class="s">' + esc(overNames.join('、')) + '：電話で相談するか、納品を遅らせてください。' +
+        (best ? '<br>次の締め切り：' + esc(SUPPLIERS[best.id].name) + ' ' + fmtDate(best.at) + ' ' + esc(state.sup[best.id].time) + '（' + best.st.text + '）' : '') + '</div>';
+    } else if (best) {
+      b.className = best.st.k;
+      b.innerHTML = '<div class="t">いちばん早い発注の締め切り</div><div class="m">' + best.st.icon + ' ' + esc(SUPPLIERS[best.id].name) + '　' + fmtDate(best.at) + ' ' + esc(state.sup[best.id].time) + '</div><div class="s">' + best.st.text + '</div>';
+    } else {
+      b.className = ''; b.innerHTML = '';
+    }
+  }
+
+  function renderAll() { renderControls(); renderList(); }
+
+  /* ---------- メモ作成・コピー ---------- */
+  function memo(id) {
+    var s = SUPPLIERS[id], dl = deadlineFor(id), c = COURSES[state.course];
+    var lines = ['【' + s.name + ' 発注メモ】',
+      '宴会日：' + fmtDate(parseISO(state.date)) + '　人数：' + state.people + '名　内容：' + (id === 'drink' ? '飲み放題' : c.name),
+      '納品希望日：' + fmtDate(dl.delivery),
+      '発注締め切り：' + fmtDate(dl.at) + ' ' + state.sup[id].time, ''];
+    list[id].forEach(function (it) {
+      lines.push('・' + it.name + '　' + num(it.packs) + it.pk + '（1' + it.pk + '＝' + fmtAmount(it.pack, it.unit) + '／合計 ' + fmtAmount(it.total, it.unit) + '）');
+    });
+    return lines.join('\n');
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : 'コピーできませんでした');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- 初期化とイベント ---------- */
+  var quick = $('quick');
+  [10, 20, 30, 50, 80].forEach(function (n) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.n = n; b.textContent = n + '名';
+    quick.appendChild(b);
+  });
+  var cw = $('courses');
+  Object.keys(COURSES).forEach(function (k) {
+    var l = document.createElement('label'); l.className = 'course';
+    l.innerHTML = '<input type="radio" name="course" value="' + k + '"><span class="box"><b>' + esc(COURSES[k].name) + '</b><small>' + esc(COURSES[k].desc) + '</small></span>';
+    cw.appendChild(l);
+  });
+
+  function setPeople(n) {
+    state.people = clamp(Math.round(n) || 1, 1, 500);
+    saveState(); renderControls(); renderList();
+  }
+  $('people').addEventListener('input', function () {
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 1) {
+      state.people = clamp(v, 1, 500);
+      $('peopleRange').value = clamp(state.people, 2, 100);
+      saveState(); renderList();
+      document.querySelectorAll('#quick .chip').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.n) === state.people); });
+    }
+  });
+  $('people').addEventListener('change', function () { setPeople(parseInt(this.value, 10)); });
+  $('peopleRange').addEventListener('input', function () { setPeople(Number(this.value)); });
+  $('minus').addEventListener('click', function () { setPeople(state.people - 1); });
+  $('plus').addEventListener('click', function () { setPeople(state.people + 1); });
+  quick.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) setPeople(Number(b.dataset.n)); });
+  cw.addEventListener('change', function (e) { state.course = e.target.value; saveState(); renderControls(); renderList(); });
+  $('eventDate').addEventListener('change', function () {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) { state.date = this.value; saveState(); updateDeadlines(); }
+  });
+  $('delivery').addEventListener('change', function () { state.delivery = Number(this.value); saveState(); updateDeadlines(); });
+  $('buffer').addEventListener('input', function () { state.buffer = Number(this.value); saveState(); renderControls(); renderList(); });
+  $('drinks').addEventListener('change', function () { state.drinks = this.checked; saveState(); renderControls(); renderList(); });
+  $('nond').addEventListener('input', function () { state.nond = Number(this.value); saveState(); renderControls(); renderList(); });
+
+  $('results').addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.dataset.lead) { state.sup[t.dataset.lead].lead = clamp(parseInt(t.value, 10) || 0, 0, 14); saveState(); updateDeadlines(); }
+    if (t.dataset.time && t.value) { state.sup[t.dataset.time].time = t.value; saveState(); updateDeadlines(); }
+  });
+  $('results').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (b) copyText(memo(b.dataset.copy), SUPPLIERS[b.dataset.copy].name + 'の発注メモをコピーしました');
+  });
+  $('results').addEventListener('toggle', function (e) {
+    var d = e.target; if (d.dataset && d.dataset.set) { state.open[d.dataset.set] = d.open; saveState(); }
+  }, true);
+
+  $('copyAll').addEventListener('click', function () {
+    var parts = ORDER.filter(function (id) { return list[id] && list[id].length; }).map(memo);
+    copyText(parts.join('\n\n――――――――\n\n'), 'すべての発注メモをコピーしました');
+  });
+  $('print').addEventListener('click', function () { window.print(); });
+  $('reset').addEventListener('click', function () {
+    if (!window.confirm('入力内容を最初の状態に戻しますか？')) return;
+    state = JSON.parse(JSON.stringify(DEFAULT));
+    state.date = toISO(addDays(new Date(), 7));
+    saveState(); renderAll(); toast('リセットしました');
+  });
+
+  renderAll();
+  setInterval(updateDeadlines, 30000);
+})();
+</script>
+</body>
+</html>
